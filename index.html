@@ -231,35 +231,6 @@
   }
   .btn-danger:hover { background: var(--danger-lo); }
 
-  /* PHOTO UPLOAD */
-  .photo-drop {
-    border: 2px dashed var(--mid);
-    border-radius: var(--radius);
-    padding: 40px 24px;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.2s;
-    position: relative;
-    overflow: hidden;
-  }
-  .photo-drop.drag-over { border-color: var(--accent); background: var(--accent-lo); }
-  .photo-drop input[type=file] {
-    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
-    border: none; padding: 0;
-  }
-  .photo-drop-icon { font-size: 2.5rem; margin-bottom: 10px; }
-  .photo-drop-text { font-size: 14px; color: var(--dim); }
-  .photo-drop-text strong { color: var(--accent); }
-
-  #preview-img {
-    max-width: 100%;
-    max-height: 220px;
-    border-radius: 8px;
-    margin-top: 14px;
-    object-fit: contain;
-    display: none;
-  }
-
   .ai-status {
     margin-top: 14px;
     padding: 12px 16px;
@@ -478,11 +449,7 @@
 
 <header>
   <div class="logo">Loan<span>Lens</span></div>
-  <button onclick="document.getElementById('apikey-modal').classList.add('open')" 
-    style="background:transparent;border:1.5px solid #333;color:#aaa;padding:6px 14px;border-radius:999px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px">
-    <span id="key-indicator" style="width:8px;height:8px;border-radius:50%;background:#555;display:inline-block"></span>
-    API Key
-  </button>
+
 </header>
 
 <!-- INSTALL BANNER -->
@@ -528,91 +495,7 @@
   </div>
 
   <div class="add-panel">
-    <div class="add-tabs">
-      <button class="tab-btn active" onclick="switchTab('manual')">✏️ Manual Entry</button>
-      <button class="tab-btn" onclick="switchTab('text')">📋 Paste Text</button>
-      <button class="tab-btn" onclick="switchTab('photo')">📷 Upload Photo</button>
-    </div>
-
-    <!-- MANUAL -->
-    <div class="tab-content active" id="tab-manual">
-      <div class="form-grid">
-        <div class="field">
-          <label>Loan Name / Lender</label>
-          <input type="text" id="f-name" placeholder="e.g. HDFC Car Loan">
-        </div>
-        <div class="field">
-          <label>Loan Type</label>
-          <select id="f-type">
-            <option value="Personal">Personal Loan</option>
-            <option value="Home">Home Loan</option>
-            <option value="Car">Car Loan</option>
-            <option value="Education">Education Loan</option>
-            <option value="Business">Business Loan</option>
-            <option value="Gold">Gold Loan</option>
-            <option value="Credit Card">Credit Card EMI</option>
-            <option value="Other">Other</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Principal Amount (₹)</label>
-          <input type="number" id="f-principal" placeholder="500000">
-        </div>
-        <div class="field">
-          <label>Outstanding Balance (₹)</label>
-          <input type="number" id="f-outstanding" placeholder="350000">
-        </div>
-        <div class="field">
-          <label>EMI Amount (₹)</label>
-          <input type="number" id="f-emi" placeholder="12000">
-        </div>
-        <div class="field">
-          <label>Interest Rate (% p.a.)</label>
-          <input type="number" id="f-rate" placeholder="9.5" step="0.1">
-        </div>
-        <div class="field">
-          <label>Next Due Date</label>
-          <input type="date" id="f-due">
-        </div>
-        <div class="field">
-          <label>Tenure Remaining (months)</label>
-          <input type="number" id="f-tenure" placeholder="24">
-        </div>
-        <div class="field span2">
-          <label>Notes</label>
-          <textarea id="f-notes" placeholder="Collateral, account number, contact, etc."></textarea>
-        </div>
-      </div>
-      <div style="margin-top:18px">
-        <button class="btn-primary" onclick="addManualLoan()">Add Loan</button>
-      </div>
-    </div>
-
-    <!-- TEXT PASTE -->
-    <div class="tab-content" id="tab-text">
-      <p style="font-size:13px;color:var(--dim);margin-bottom:12px;">Paste any text — SMS, email, statement snippet — and AI will extract the loan details.</p>
-      <div class="parse-row">
-        <textarea id="text-input" rows="5" placeholder="Paste your loan statement, SMS, or any text here...&#10;&#10;Example:&#10;Dear customer, your HDFC Home Loan EMI of ₹28,500 is due on 05-Jul-2025. Outstanding balance: ₹14,20,000. Interest rate: 8.75% p.a."></textarea>
-      </div>
-      <div style="margin-top:12px">
-        <button class="btn-primary" id="parse-btn" onclick="parseText()">🤖 Extract with AI</button>
-      </div>
-      <div class="ai-status" id="text-status"></div>
-    </div>
-
-    <!-- PHOTO -->
-    <div class="tab-content" id="tab-photo">
-      <p style="font-size:13px;color:var(--dim);margin-bottom:12px;">Upload a photo of your loan statement, passbook, or screenshot. AI will read and extract the details.</p>
-      <div class="photo-drop" id="drop-zone">
-        <input type="file" accept="image/*" id="photo-input" onchange="handlePhotoSelect(event)">
-        <div class="photo-drop-icon">🖼️</div>
-        <div class="photo-drop-text">Drag & drop or <strong>click to upload</strong></div>
-        <div class="photo-drop-text" style="font-size:12px;margin-top:4px;">JPG, PNG, WEBP · Max 10MB</div>
-      </div>
-      <img id="preview-img" alt="preview">
-      <div class="ai-status" id="photo-status"></div>
       <div style="margin-top:14px">
-        <button class="btn-primary" id="photo-btn" disabled onclick="parsePhoto()">🤖 Extract with AI</button>
       </div>
     </div>
   </div>
@@ -642,25 +525,6 @@
     </div>
   </div>
 
-</div>
-
-<!-- API KEY MODAL -->
-<div class="modal-backdrop" id="apikey-modal">
-  <div class="modal" style="max-width:380px">
-    <h2 style="margin-bottom:6px">🔑 Anthropic API Key</h2>
-    <p style="font-size:13px;color:var(--dim);margin-bottom:18px">Required for photo & text AI extraction. Stored only on your device, never sent anywhere else.</p>
-    <div class="field" style="margin-bottom:14px">
-      <label>Your API Key</label>
-      <input type="password" id="apikey-input" placeholder="sk-ant-api03-..." style="font-family:monospace;font-size:13px">
-    </div>
-    <p style="font-size:11px;color:var(--dim);margin-bottom:18px">
-      Get one free at <strong>console.anthropic.com</strong> → API Keys. Free tier available.
-    </p>
-    <div style="display:flex;gap:10px">
-      <button class="btn-primary" onclick="saveApiKey()">Save Key</button>
-      <button class="tab-btn" onclick="document.getElementById('apikey-modal').classList.remove('open')">Cancel</button>
-    </div>
-  </div>
 </div>
 
 <!-- CONFIRM DELETE MODAL -->
@@ -733,22 +597,12 @@
   // ── DATA ──────────────────────────────────────────────────────────────────
   let loans = JSON.parse(localStorage.getItem('loanlens_loans') || '[]');
   let editingId = null;
-  let photoBase64 = null;
 
   const COLORS = ['#D4450C','#1A7A4A','#2563EB','#7C3AED','#C47B00','#0891B2','#BE185D'];
 
   function save() { localStorage.setItem('loanlens_loans', JSON.stringify(loans)); }
 
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
-
-  // ── TABS ──────────────────────────────────────────────────────────────────
-  function switchTab(tab) {
-    document.querySelectorAll('.tab-btn').forEach((b,i) => {
-      b.classList.toggle('active', ['manual','text','photo'][i] === tab);
-    });
-    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-    document.getElementById('tab-' + tab).classList.add('active');
-  }
 
   // ── MANUAL ADD ────────────────────────────────────────────────────────────
   function addManualLoan() {
@@ -781,132 +635,6 @@
     document.getElementById('f-type').value = 'Personal';
   }
 
-  // ── TEXT PARSE ────────────────────────────────────────────────────────────
-  async function parseText() {
-    const text = document.getElementById('text-input').value.trim();
-    if (!text) { toast('Paste some text first'); return; }
-    setAiStatus('text-status', 'loading', '🤖 Analysing text...');
-    document.getElementById('parse-btn').disabled = true;
-
-    try {
-      const res = await callClaude(
-        `Extract loan details from this text and return ONLY a valid JSON object (no markdown, no explanation) with these fields:
-name (string, lender/loan name), type (one of: Personal|Home|Car|Education|Business|Gold|Credit Card|Other),
-principal (number or 0), outstanding (number or 0), emi (number or 0), rate (number or 0),
-due (date string YYYY-MM-DD, use today+30days if not found), tenure (number of months remaining or 0), notes (string).
-
-Text: """${text}"""`
-      );
-      const loan = { ...JSON.parse(res), id: uid(), addedAt: Date.now() };
-      if (!loan.due || loan.due === 'null') loan.due = futureDate(30);
-      loans.push(loan);
-      save();
-      renderAll();
-      setAiStatus('text-status', 'success', `✓ Extracted: ${loan.name} · ₹${fmt(loan.outstanding)} outstanding`);
-      document.getElementById('text-input').value = '';
-      toast('Loan extracted & added ✓');
-    } catch(e) {
-      setAiStatus('text-status', 'error', '✗ Could not extract. Try manual entry or rephrase the text.');
-    }
-    document.getElementById('parse-btn').disabled = false;
-  }
-
-  // ── PHOTO ─────────────────────────────────────────────────────────────────
-  function handlePhotoSelect(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      photoBase64 = ev.target.result.split(',')[1];
-      const img = document.getElementById('preview-img');
-      img.src = ev.target.result;
-      img.style.display = 'block';
-      document.getElementById('photo-btn').disabled = false;
-    };
-    reader.readAsDataURL(file);
-  }
-
-  const dz = document.getElementById('drop-zone');
-  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
-  dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
-  dz.addEventListener('drop', e => {
-    e.preventDefault(); dz.classList.remove('drag-over');
-    const file = e.dataTransfer.files[0];
-    if (file) {
-      const inp = document.getElementById('photo-input');
-      const dt = new DataTransfer(); dt.items.add(file); inp.files = dt.files;
-      handlePhotoSelect({ target: { files: [file] } });
-    }
-  });
-
-  async function parsePhoto() {
-    if (!photoBase64) { toast('Upload a photo first'); return; }
-    setAiStatus('photo-status', 'loading', '🤖 Reading image...');
-    document.getElementById('photo-btn').disabled = true;
-
-    try {
-      const key = getApiKey();
-      if (!key) {
-        document.getElementById('apikey-modal').classList.add('open');
-        setAiStatus('photo-status', 'error', '✗ Add your Anthropic API key first (tap "API Key" in the header).');
-        document.getElementById('photo-btn').disabled = false;
-        return;
-      }
-      const response = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': key,
-          'anthropic-version': '2023-06-01',
-          'anthropic-dangerous-request-header': 'allow'
-        },
-        body: JSON.stringify({
-          model: 'claude-sonnet-4-6',
-          max_tokens: 1000,
-          messages: [{
-            role: 'user',
-            content: [
-              { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: photoBase64 } },
-              { type: 'text', text: `Extract loan details from this image and return ONLY a valid JSON object with fields:
-name (string), type (Personal|Home|Car|Education|Business|Gold|Credit Card|Other),
-principal (number or 0), outstanding (number or 0), emi (number or 0), rate (number or 0),
-due (YYYY-MM-DD, estimate next month if unclear), tenure (months remaining or 0), notes (string).
-Return nothing except the JSON.` }
-            ]
-          }]
-        })
-      });
-      const data = await response.json();
-      const text = data.content.map(b => b.text || '').join('');
-      const clean = text.replace(/```json|```/g, '').trim();
-      const loan = { ...JSON.parse(clean), id: uid(), addedAt: Date.now() };
-      if (!loan.due) loan.due = futureDate(30);
-      loans.push(loan);
-      save();
-      renderAll();
-      setAiStatus('photo-status', 'success', `✓ Extracted: ${loan.name} · ₹${fmt(loan.outstanding)} outstanding`);
-      document.getElementById('preview-img').style.display = 'none';
-      photoBase64 = null;
-      document.getElementById('photo-input').value = '';
-      toast('Loan extracted from photo ✓');
-    } catch(e) {
-      setAiStatus('photo-status', 'error', '✗ Could not read the image. Try a clearer photo or use manual entry.');
-    }
-    document.getElementById('photo-btn').disabled = false;
-  }
-
-  // ── AI CALL ───────────────────────────────────────────────────────────────
-  function getApiKey() { return localStorage.getItem('ll_apikey') || ''; }
-
-  function saveApiKey() {
-    const k = document.getElementById('apikey-input').value.trim();
-    if (!k) { toast('Paste your API key first'); return; }
-    localStorage.setItem('ll_apikey', k);
-    document.getElementById('apikey-modal').classList.remove('open');
-    updateKeyIndicator();
-    toast('API key saved ✓');
-  }
-
   function updateKeyIndicator() {
     const dot = document.getElementById('key-indicator');
     if (dot) dot.style.background = getApiKey() ? '#1A7A4A' : '#555';
@@ -915,24 +643,7 @@ Return nothing except the JSON.` }
   async function callClaude(prompt) {
     const key = getApiKey();
     if (!key) {
-      document.getElementById('apikey-modal').classList.add('open');
-      throw new Error('No API key');
-    }
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': key,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-request-header': 'allow'
-      },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-6',
-        max_tokens: 1000,
-        messages: [{ role: 'user', content: prompt }]
-      })
-    });
-    if (!res.ok) { const e = await res.json(); throw new Error(e.error?.message || res.status); }
+        if (!res.ok) { const e = await res.json(); throw new Error(e.error?.message || res.status); }
     const data = await res.json();
     const raw = data.content.map(b => b.text || '').join('').replace(/```json|```/g,'').trim();
     return raw;
@@ -1131,11 +842,6 @@ Return nothing except the JSON.` }
     return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   }
 
-  function setAiStatus(id, type, msg) {
-    const el = document.getElementById(id);
-    el.className = 'ai-status ' + type;
-    el.textContent = msg;
-  }
 
   function toast(msg) {
     const t = document.getElementById('toast');
@@ -1145,9 +851,6 @@ Return nothing except the JSON.` }
   }
 
   // Close modals on backdrop click
-  document.getElementById('apikey-modal').addEventListener('click', function(e) {
-    if (e.target === this) this.classList.remove('open');
-  });
   document.getElementById('edit-modal').addEventListener('click', function(e) {
     if (e.target === this) closeModal();
   });
@@ -1228,7 +931,6 @@ Return nothing except the JSON.` }
     loans = loans.filter(l => !DEMO_NAMES.includes(l.name));
     save();
   }
-  updateKeyIndicator();
   renderAll();
 </script>
 </body>
