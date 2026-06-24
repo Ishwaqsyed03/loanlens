@@ -478,7 +478,11 @@
 
 <header>
   <div class="logo">Loan<span>Lens</span></div>
-  <div class="header-tag">Personal Loan Tracker</div>
+  <button onclick="document.getElementById('apikey-modal').classList.add('open')" 
+    style="background:transparent;border:1.5px solid #333;color:#aaa;padding:6px 14px;border-radius:999px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px">
+    <span id="key-indicator" style="width:8px;height:8px;border-radius:50%;background:#555;display:inline-block"></span>
+    API Key
+  </button>
 </header>
 
 <!-- INSTALL BANNER -->
@@ -638,6 +642,25 @@
     </div>
   </div>
 
+</div>
+
+<!-- API KEY MODAL -->
+<div class="modal-backdrop" id="apikey-modal">
+  <div class="modal" style="max-width:380px">
+    <h2 style="margin-bottom:6px">🔑 Anthropic API Key</h2>
+    <p style="font-size:13px;color:var(--dim);margin-bottom:18px">Required for photo & text AI extraction. Stored only on your device, never sent anywhere else.</p>
+    <div class="field" style="margin-bottom:14px">
+      <label>Your API Key</label>
+      <input type="password" id="apikey-input" placeholder="sk-ant-api03-..." style="font-family:monospace;font-size:13px">
+    </div>
+    <p style="font-size:11px;color:var(--dim);margin-bottom:18px">
+      Get one free at <strong>console.anthropic.com</strong> → API Keys. Free tier available.
+    </p>
+    <div style="display:flex;gap:10px">
+      <button class="btn-primary" onclick="saveApiKey()">Save Key</button>
+      <button class="tab-btn" onclick="document.getElementById('apikey-modal').classList.remove('open')">Cancel</button>
+    </div>
+  </div>
 </div>
 
 <!-- CONFIRM DELETE MODAL -->
@@ -822,9 +845,21 @@ Text: """${text}"""`
     document.getElementById('photo-btn').disabled = true;
 
     try {
+      const key = getApiKey();
+      if (!key) {
+        document.getElementById('apikey-modal').classList.add('open');
+        setAiStatus('photo-status', 'error', '✗ Add your Anthropic API key first (tap "API Key" in the header).');
+        document.getElementById('photo-btn').disabled = false;
+        return;
+      }
       const response = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': key,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-request-header': 'allow'
+        },
         body: JSON.stringify({
           model: 'claude-sonnet-4-6',
           max_tokens: 1000,
@@ -861,16 +896,43 @@ Return nothing except the JSON.` }
   }
 
   // ── AI CALL ───────────────────────────────────────────────────────────────
+  function getApiKey() { return localStorage.getItem('ll_apikey') || ''; }
+
+  function saveApiKey() {
+    const k = document.getElementById('apikey-input').value.trim();
+    if (!k) { toast('Paste your API key first'); return; }
+    localStorage.setItem('ll_apikey', k);
+    document.getElementById('apikey-modal').classList.remove('open');
+    updateKeyIndicator();
+    toast('API key saved ✓');
+  }
+
+  function updateKeyIndicator() {
+    const dot = document.getElementById('key-indicator');
+    if (dot) dot.style.background = getApiKey() ? '#1A7A4A' : '#555';
+  }
+
   async function callClaude(prompt) {
+    const key = getApiKey();
+    if (!key) {
+      document.getElementById('apikey-modal').classList.add('open');
+      throw new Error('No API key');
+    }
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-request-header': 'allow'
+      },
       body: JSON.stringify({
         model: 'claude-sonnet-4-6',
         max_tokens: 1000,
         messages: [{ role: 'user', content: prompt }]
       })
     });
+    if (!res.ok) { const e = await res.json(); throw new Error(e.error?.message || res.status); }
     const data = await res.json();
     const raw = data.content.map(b => b.text || '').join('').replace(/```json|```/g,'').trim();
     return raw;
@@ -1083,6 +1145,9 @@ Return nothing except the JSON.` }
   }
 
   // Close modals on backdrop click
+  document.getElementById('apikey-modal').addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
   document.getElementById('edit-modal').addEventListener('click', function(e) {
     if (e.target === this) closeModal();
   });
@@ -1163,6 +1228,7 @@ Return nothing except the JSON.` }
     loans = loans.filter(l => !DEMO_NAMES.includes(l.name));
     save();
   }
+  updateKeyIndicator();
   renderAll();
 </script>
 </body>
